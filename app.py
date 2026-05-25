@@ -37,7 +37,7 @@ print("Razorpay Secret Loaded:", bool(RAZORPAY_KEY_SECRET))
 print("Email configured:", bool(EMAIL_ADDRESS and EMAIL_PASSWORD))
 
 app = Flask(__name__)
-app.secret_key = 'motospare_super_secret_key'
+app.secret_key ='change_this_to_a_long_random_college_project_key_2026'
 
 # Initialize DB on start
 database.init_db()
