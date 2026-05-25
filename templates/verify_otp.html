@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Verify Your Email{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="margin: 4rem 0;">
+    <div class="glass-container auth-card" style="max-width: 420px;">
+
+        <!-- Icon + Heading -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="
+                width: 64px; height: 64px;
+                background: linear-gradient(135deg, var(--primary-orange), #ff8c00);
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1rem;
+                box-shadow: 0 4px 20px rgba(255,111,0,0.35);
+            ">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="white" viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+            </div>
+            <h2 class="mb-2">Verify Your <span style="color: var(--primary-orange);">Email</span></h2>
+            <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+                We've sent a 6-digit OTP to<br>
+                <strong style="color: var(--text-primary);">{{ email }}</strong>
+            </p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- OTP Form -->
+        <form action="{{ url_for('verify_otp') }}" method="POST">
+            <div class="filter-group">
+                <label style="text-align: center; display: block;">Enter 6-Digit OTP</label>
+                <!-- Individual digit boxes -->
+                <div id="otp-boxes" style="display: flex; gap: 0.6rem; justify-content: center; margin: 0.75rem 0 1.25rem;">
+                    {% for i in range(6) %}
+                    <input
+                        type="text"
+                        maxlength="1"
+                        inputmode="numeric"
+                        pattern="[0-9]"
+                        class="otp-digit"
+                        style="
+                            width: 48px; height: 54px;
+                            text-align: center;
+                            font-size: 1.4rem;
+                            font-weight: 700;
+                            border: 2px solid var(--glass-border);
+                            border-radius: 10px;
+                            background: rgba(255,255,255,0.07);
+                            color: var(--text-primary);
+                            outline: none;
+                            transition: border-color 0.2s, box-shadow 0.2s;
+                        "
+                    >
+                    {% endfor %}
+                </div>
+                <!-- Hidden combined field submitted to backend -->
+                <input type="hidden" name="otp" id="otp-hidden">
+            </div>
+
+            <!-- Timer -->
+            <div style="text-align: center; margin-bottom: 1.25rem;">
+                <span style="font-size: 0.82rem; color: var(--text-secondary);">OTP expires in </span>
+                <span id="timer" style="font-weight: 700; color: var(--primary-orange);">05:00</span>
+            </div>
+
+            <button type="submit" id="verify-btn" class="btn-solid" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+                Verify &amp; Create Account
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--glass-border); padding-top: 1.25rem; text-align: center;">
+            <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.6rem;">
+                Didn't receive the code?
+            </p>
+            <form action="{{ url_for('resend_otp') }}" method="POST" style="display: inline;">
+                <button type="submit" style="
+                    background: none;
+                    border: none;
+                    color: var(--primary-orange);
+                    font-weight: 700;
+                    font-size: 0.9rem;
+                    cursor: pointer;
+                    padding: 0;
+                    text-decoration: underline;
+                ">Resend OTP</button>
+            </form>
+            <span style="color: var(--text-secondary); font-size: 0.83rem; margin: 0 0.5rem;">·</span>
+            <a href="{{ url_for('register') }}" style="color: var(--text-secondary); font-size: 0.83rem;">Change Email</a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .flash-msg {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.2rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .flash-error {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #ef4444;
+    }
+    .flash-success {
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #22c55e;
+    }
+    .otp-digit:focus {
+        border-color: var(--primary-orange) !important;
+        box-shadow: 0 0 0 3px rgba(255, 111, 0, 0.18);
+    }
+    .otp-digit.filled {
+        border-color: var(--primary-orange);
+        background: rgba(255, 111, 0, 0.06) !important;
+    }
+</style>
+
+<script>
+    /* ── OTP digit boxes ─────────────────────────── */
+    const digits = document.querySelectorAll('.otp-digit');
+    const hidden = document.getElementById('otp-hidden');
+    const form   = document.querySelector('form[action*="verify_otp"]');
+
+    digits.forEach((box, idx) => {
+        box.addEventListener('input', () => {
+            box.value = box.value.replace(/\D/g, '');
+            if (box.value) {
+                box.classList.add('filled');
+                if (idx < digits.length - 1) digits[idx + 1].focus();
+            } else {
+                box.classList.remove('filled');
+            }
+            syncHidden();
+        });
+
+        box.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !box.value && idx > 0) {
+                digits[idx - 1].focus();
+                digits[idx - 1].value = '';
+                digits[idx - 1].classList.remove('filled');
+                syncHidden();
+            }
+            if (e.key === 'ArrowLeft'  && idx > 0)               digits[idx - 1].focus();
+            if (e.key === 'ArrowRight' && idx < digits.length-1) digits[idx + 1].focus();
+        });
+
+        /* Paste full OTP into boxes */
+        box.addEventListener('paste', e => {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+            [...text].slice(0, 6).forEach((ch, i) => {
+                if (digits[i]) { digits[i].value = ch; digits[i].classList.add('filled'); }
+            });
+            digits[Math.min(text.length, 5)].focus();
+            syncHidden();
+        });
+    });
+
+    function syncHidden() {
+        hidden.value = [...digits].map(d => d.value).join('');
+    }
+
+    digits[0].focus();
+
+    /* ── Countdown timer (5 min = 300 s) ─────────── */
+    const timerEl = document.getElementById('timer');
+    const verifyBtn = document.getElementById('verify-btn');
+    let remaining = 300;
+
+    const tick = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+            clearInterval(tick);
+            timerEl.textContent = 'Expired';
+            timerEl.style.color = '#ef4444';
+            verifyBtn.disabled = true;
+            verifyBtn.style.opacity = '0.5';
+            verifyBtn.textContent = 'OTP Expired – Resend';
+            return;
+        }
+        const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const s = String(remaining % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+        if (remaining <= 60) timerEl.style.color = '#ef4444';
+    }, 1000);
+</script>
+{% endblock %}

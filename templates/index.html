@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Find Your Part{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Find the Right <span>Part</span></h1>
+    <p>The largest professional marketplace for premium automobile parts. Quality guaranteed.</p>
+    
+    <div style="max-width: 600px; margin: 0 auto;">
+        <form action="{{ url_for('products') }}" method="GET" style="display: flex; gap: 0.5rem;">
+            <input type="text" name="q" placeholder="Search engines, tires, brakes..." class="modern-input" style="margin-bottom: 0; flex: 1;">
+            <button type="submit" class="btn-solid">Search</button>
+        </form>
+    </div>
+</div>
+
+<div class="categories-preview">
+    <a href="{{ url_for('products', vehicle_type='Car') }}" class="cat-card">🚗 Cars</a>
+    <a href="{{ url_for('products', vehicle_type='Bike') }}" class="cat-card">🏍️ Bikes</a>
+    <a href="{{ url_for('products', vehicle_type='Scooty') }}" class="cat-card">🛵 Scooters</a>
+    <a href="{{ url_for('products', vehicle_type='Truck') }}" class="cat-card">🚚 Trucks</a>
+</div>
+
+<div class="section mt-2">
+    <h2 class="text-center mb-2" style="font-size: 2rem; margin-bottom: 3rem;">Latest <span style="color: var(--primary-orange)">Products</span></h2>
+    <div class="product-grid">
+        {% for product in featured_products %}
+        <div class="product-card">
+            <div class="product-badge">{{ product.vehicle_type }}</div>
+            <div class="product-img-container">
+                <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-img">
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ product.brand if product.brand else "Genuine" }}</span>
+                <h3 class="product-title" style="font-size: 1.1rem; margin-bottom: 0.5rem;">{{ product.name }}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; height: 3rem; overflow: hidden;">{{ product.description }}</p>
+                <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn-solid" style="flex: 1; text-align: center;">Add to Cart</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- HOW IT WORKS SECTION -->
+<div class="section" style="background: rgba(255, 122, 0, 0.03); padding: 5rem 2rem; margin: 4rem 0; border-radius: var(--radius-lg); border: 1px solid var(--glass-border);">
+    <h2 class="text-center" style="margin-bottom: 4rem;">How <span style="color: var(--primary-orange)">MotoSpare</span> Works</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; text-align: center;">
+        <div>
+            <div style="font-size: 3rem; margin-bottom: 1.5rem;">🔍</div>
+            <h3 style="margin-bottom: 1rem;">Search Part</h3>
+            <p style="color: var(--text-secondary);">Browse thousands of genuine spare parts for your specific vehicle type and brand.</p>
+        </div>
+        <div>
+            <div style="font-size: 3rem; margin-bottom: 1.5rem;">🛒</div>
+            <h3 style="margin-bottom: 1rem;">Secure Purchase</h3>
+            <p style="color: var(--text-secondary);">Add parts to your cart and complete checkout with multiple secure payment options.</p>
+        </div>
+        <div>
+            <div style="font-size: 3rem; margin-bottom: 1.5rem;">📦</div>
+            <h3 style="margin-bottom: 1rem;">Fast Delivery</h3>
+            <p style="color: var(--text-secondary);">The seller verifies your order and ships the part directly to your registered address.</p>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h2 class="text-center mb-2" style="font-size: 2rem; margin-bottom: 3rem;">Popular <span style="color: var(--primary-orange)">Spare Parts</span></h2>
+    <div class="product-grid">
+        {% for product in featured_products[::-1] %} <!-- Just reversing for demo popular look -->
+        <div class="product-card">
+            <div class="product-badge" style="background: var(--primary-orange); color: #fff;">POPULAR</div>
+            <div class="product-img-container">
+                <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-img">
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ product.brand }}</span>
+                <h3 class="product-title">{{ product.name }}</h3>
+                <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn-outline" style="width: 100%; text-align: center;">Add to Cart</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+<div style="text-align: center; margin-top: 4rem;">
+    <a href="{{ url_for('products') }}" class="btn-outline">Browse All Parts</a>
+</div>
+{% endblock %}

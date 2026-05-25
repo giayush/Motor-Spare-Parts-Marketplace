@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | {{ profile_user.username }}'s Listings{% endblock %}
+
+{% block content %}
+<div class="glass-container" style="max-width: 1000px; margin: 2rem auto;">
+    <div style="display: flex; align-items: center; gap: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--glass-border);">
+        <div style="width: 100px; height: 100px; background: var(--primary-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 700; color: #fff;">
+            {{ profile_user.username[0]|upper }}
+        </div>
+        <div>
+            <h1 style="margin: 0; font-size: 2.5rem;">{{ profile_user.username }}</h1>
+            <p style="color: var(--text-secondary); margin: 0.5rem 0; display: flex; align-items: center; gap: 10px;">
+                <span class="product-badge" style="position: static; font-size: 0.6rem;">{{ profile_user.role|capitalize }}</span>
+                <span>Member since {{ profile_user.created_at[:10] }}</span>
+            </p>
+        </div>
+    </div>
+
+    <div style="margin-top: 3rem;">
+        <h2 class="mb-2" style="font-size: 1.5rem;">Active Spare <span style="color: var(--primary-orange)">Listings</span></h2>
+        
+        <div class="product-grid">
+            {% for product in listings %}
+            <div class="product-card">
+                <div class="product-badge">{{ product.vehicle_type }}</div>
+                <div class="product-img-container">
+                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-img">
+                </div>
+                <div class="product-info">
+                    <span class="product-brand">{{ product.brand }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">{{ product.condition }}</p>
+                    <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                    <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn-solid" style="width: 100%; text-align: center;">Add to Cart</a>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; padding: 4rem; text-align: center; color: var(--text-secondary); border: 1px dashed var(--glass-border); border-radius: var(--radius-lg);">
+                This user has no active listings.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

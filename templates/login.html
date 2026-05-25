@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Login{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-container auth-card">
+        <h2 class="text-center mb-2">Welcome <span style="color: var(--primary-orange)">Back</span></h2>
+        <p class="text-center" style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.85rem;">Login to access your spare parts dashboard.</p>
+        
+        <form action="{{ url_for('login') }}" method="POST" autocomplete="off">
+            <div class="filter-group">
+                <label>Username</label>
+                <input type="text" name="username" required class="modern-input" autofocus autocomplete="off">
+            </div>
+            
+            <div class="filter-group">
+                <label>Password</label>
+                <div class="pw-wrapper">
+                    <input type="password" id="login-password" name="password" required class="modern-input" autocomplete="current-password">
+                    <button type="button" class="pw-toggle" onclick="togglePw('login-password', this)" aria-label="Show/hide password">
+                        <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="text-align: right; margin-bottom: 1.5rem;">
+                <a href="{{ url_for('forgot_password') }}" style="font-size: 0.8rem; color: var(--primary-orange);">Forgot password?</a>
+            </div>
+            
+            <button type="submit" class="btn-solid" style="width: 100%; padding: 0.85rem;">Login</button>
+        </form>
+        
+        <div style="margin-top: 2rem; text-align: center; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">Don't have an account?</p>
+            <a href="{{ url_for('register') }}" style="color: var(--primary-orange); font-weight: 700; margin-top: 0.5rem; display: inline-block;">Create an Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

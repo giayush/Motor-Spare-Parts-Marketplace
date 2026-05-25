@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Checkout{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1 class="mb-2">Secure <span style="color: var(--primary-orange)">Checkout</span></h1>
+    
+    <div class="glass-container">
+        <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST">
+            <h3 style="margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; font-size: 1rem;">Shipping Details</h3>
+            
+            <div class="filter-group">
+                <label>Receiver Name</label>
+                <input type="text" id="name" name="name" required placeholder="Full Name" class="modern-input">
+            </div>
+            
+            <div class="filter-group">
+                <label>Delivery Address</label>
+                <input type="text" id="address" name="address" required placeholder="Complete building, street, city..." class="modern-input">
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; font-size: 1rem;">Payment Information</h3>
+            
+            <div style="margin-bottom: 2rem;">
+                <div class="payment-option" style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); margin-bottom: 1rem; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                    <input type="radio" name="payment_method" value="COD" id="cod" checked style="accent-color: var(--primary-orange);">
+                    <label for="cod" style="cursor: pointer; margin: 0;">
+                        <span style="display: block; font-weight: 600;">Cash on Delivery (COD)</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Pay when your parts arrive at your doorstep.</span>
+                    </label>
+                </div>
+
+                {% if razorpay_enabled %}
+                <div class="payment-option" style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); margin-bottom: 1rem; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                    <input type="radio" name="payment_method" value="ONLINE" id="online_popup" style="accent-color: var(--primary-orange);">
+                    <label for="online_popup" style="cursor: pointer; margin: 0;">
+                        <span style="display: block; font-weight: 600;">Pay Online (Razorpay Popup)</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Pay securely using UPI, Cards, or Netbanking via Popup.</span>
+                    </label>
+                </div>
+                
+                <div class="payment-option" style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                    <input type="radio" name="payment_method" value="UPI_QR" id="online_qr" style="accent-color: var(--primary-orange);">
+                    <label for="online_qr" style="cursor: pointer; margin: 0;">
+                        <span style="display: block; font-weight: 600;">Pay via QR Code (UPI Scan)</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Scan a generated QR code using any UPI app.</span>
+                    </label>
+                </div>
+                {% else %}
+                <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--glass-border); opacity: 0.6;">
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 5px;"></i> 
+                        Online payment temporarily unavailable
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="qr-section" style="display: none; text-align: center; background: rgba(255, 255, 255, 0.03); padding: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); margin-bottom: 2rem;">
+                <p style="font-weight: 600; margin-bottom: 1rem;">Scan QR to Pay: <span style="color: var(--primary-orange);">₹{{ "%.2f"|format(total) }}</span></p>
+                <div id="qr-container" style="background: white; padding: 1rem; display: inline-block; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                    <p style="color: #333; font-size: 0.8rem;">Generating QR Code...</p>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Scan this QR using any UPI app to complete payment.</p>
+                <div id="payment-status" style="margin-top: 1.5rem; font-weight: 700; color: #ffca28;">
+                    <span class="spinner" style="display: inline-block; width: 10px; height: 10px; border: 2px solid #ffca28; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 8px;"></span>
+                    Waiting for payment...
+                </div>
+            </div>
+
+            <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+            <input type="hidden" name="payment_id" id="payment_id">
+            <button type="button" id="submit-btn" class="btn-solid" style="width: 100%; padding: 1rem;">Place Order</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const submitBtn = document.getElementById('submit-btn');
+    const qrSection = document.getElementById('qr-section');
+    const paymentMethods = document.getElementsByName('payment_method');
+    let pollInterval;
+
+    paymentMethods.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'UPI_QR') {
+                qrSection.style.display = 'block';
+                submitBtn.style.display = 'none';
+                generateQR();
+            } else {
+                qrSection.style.display = 'none';
+                submitBtn.style.display = 'block';
+                submitBtn.innerText = this.value === 'ONLINE' ? 'Pay Now' : 'Place Order';
+                if (pollInterval) clearInterval(pollInterval);
+            }
+        });
+    });
+
+    submitBtn.onclick = function(e) {
+        const name = document.getElementById('name').value;
+        const address = document.getElementById('address').value;
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+        if (!name || !address) {
+            alert("Please fill in all shipping details.");
+            return;
+        }
+
+        if (selectedMethod === 'COD') {
+            document.getElementById('checkout-form').submit();
+        } else if (selectedMethod === 'ONLINE') {
+            // Razorpay Popup Flow
+            fetch('/create_payment_order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert("Error: " + data.error);
+                    return;
+                }
+
+                const options = {
+                    "key": "{{ razorpay_key_id }}",
+                    "amount": data.amount,
+                    "currency": "INR",
+                    "name": "MotoSpare",
+                    "description": "Purchase of Motor Spare Parts",
+                    "order_id": data.order_id,
+                    "handler": function (response) {
+                        document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                        document.getElementById('checkout-form').submit();
+                    },
+                    "prefill": { "name": name },
+                    "theme": { "color": "#FF7A00" }
+                };
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+            });
+        }
+    }
+
+    function generateQR() {
+        document.getElementById('qr-container').innerHTML = '<p style="color: #333; font-size: 0.8rem;">Generating QR Code...</p>';
+        fetch('/generate_qr_payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('qr-container').innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+                return;
+            }
+            document.getElementById('qr-container').innerHTML = `<img src="${data.qr_url}" alt="Payment QR" style="max-width: 200px;">`;
+            startPolling();
+        });
+    }
+
+    function startPolling() {
+        if (pollInterval) clearInterval(pollInterval);
+        pollInterval = setInterval(() => {
+            fetch('/check_payment_status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'Paid') {
+                    clearInterval(pollInterval);
+                    document.getElementById('payment-status').innerHTML = `<span style="color: #4caf50;">✓ Payment Received! Redirecting...</span>`;
+                    document.getElementById('payment_id').value = data.payment_id;
+                    setTimeout(() => { document.getElementById('checkout-form').submit(); }, 2000);
+                }
+            })
+            .catch(err => console.error("Polling error:", err));
+        }, 5000);
+    }
+</script>
+
+{% endblock %}

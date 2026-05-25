@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Marketplace{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-2">Explore the <span style="color: var(--primary-orange)">Marketplace</span></h1>
+
+<div class="marketplace-container">
+    <aside class="sidebar glass-container">
+        <h3 style="font-size: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Filters</h3>
+        <form action="{{ url_for('products') }}" method="GET">
+            <div class="filter-group">
+                <label>Keywords</label>
+                <input type="text" name="q" placeholder="Part name..." value="{{ request.args.get('q', '') }}">
+            </div>
+            
+            <div class="filter-group">
+                <label>Vehicle</label>
+                <select name="vehicle_type">
+                    <option value="">All Types</option>
+                    {% for v in ['Car', 'Bike', 'Scooty', 'Truck'] %}
+                    <option value="{{ v }}" {% if request.args.get('vehicle_type') == v %}selected{% endif %}>{{ v }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Condition</label>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <label style="text-transform: none; display: flex; align-items: center; gap: 5px;">
+                        <input type="radio" name="condition" value="" {% if not request.args.get('condition') %}checked{% endif %}> Any
+                    </label>
+                    <label style="text-transform: none; display: flex; align-items: center; gap: 5px;">
+                        <input type="radio" name="condition" value="New" {% if request.args.get('condition') == 'New' %}checked{% endif %}> New
+                    </label>
+                    <label style="text-transform: none; display: flex; align-items: center; gap: 5px;">
+                        <input type="radio" name="condition" value="Used" {% if request.args.get('condition') == 'Used' %}checked{% endif %}> Used
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-solid" style="width: 100%; margin-top: 1rem;">Apply</button>
+            <a href="{{ url_for('products') }}" class="btn-outline" style="width: 100%; margin-top: 0.5rem; text-align: center;">Reset</a>
+        </form>
+    </aside>
+
+    <div class="main-content">
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-badge">{{ product.vehicle_type }}</div>
+                <div class="product-img-container">
+                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-img">
+                </div>
+                <div class="product-info">
+                    <span class="product-brand">{{ product.brand }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                         <span style="color: var(--primary-orange)">{{ product.condition }}</span>
+                    </p>
+                    <p style="font-size: 0.75rem; margin-bottom: 1rem;">
+                        Seller: <a href="{{ url_for('user_profile', username=product.seller_name) }}" style="color: var(--primary-orange); font-weight: 600;">{{ product.seller_name }}</a>
+                    </p>
+                    <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                    <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn-solid" style="width: 100%; text-align: center;">Add to Cart</a>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1/-1; padding: 5rem; text-align: center; border: 1px dashed var(--glass-border); border-radius: var(--radius-lg);">
+                <p style="color: var(--text-secondary);">No products found matching your filters.</p>
+                <a href="{{ url_for('products') }}" class="btn-outline mt-2" style="margin-top: 1.5rem;">View All Spare Parts</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

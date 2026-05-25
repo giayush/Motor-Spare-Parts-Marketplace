@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="margin: 4rem 0;">
+    <div class="glass-container auth-card" style="max-width: 450px;">
+        <h2 class="text-center mb-2">Join the <span style="color: var(--primary-orange)">Market</span></h2>
+        <p class="text-center" style="color: var(--text-secondary); margin-bottom: 2.5rem; font-size: 0.9rem;">Create an account to start buying or selling parts.</p>
+        
+        <form action="{{ url_for('register') }}" method="POST" autocomplete="off">
+            <div class="filter-group">
+                <label>Join As</label>
+                <div style="display: flex; gap: 2rem; margin: 1rem 0; background: #f1f1f1; padding: 1rem; border-radius: 8px;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-primary); text-transform: none;">
+                        <input type="radio" name="role" value="buyer" checked style="accent-color: var(--primary-orange); width: 1.2rem; height: 1.2rem;"> Buyer
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-primary); text-transform: none;">
+                        <input type="radio" name="role" value="seller" style="accent-color: var(--primary-orange); width: 1.2rem; height: 1.2rem;"> Seller
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Username</label>
+                <input type="text" name="username" required class="modern-input" autocomplete="off">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="filter-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" required class="modern-input" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone" required class="modern-input" autocomplete="off">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Password</label>
+                <div class="pw-wrapper">
+                    <input type="password" id="reg-password" name="password" required class="modern-input" autocomplete="new-password">
+                    <button type="button" class="pw-toggle" onclick="togglePw('reg-password', this)" aria-label="Show/hide password">
+                        <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-solid" style="width: 100%; padding: 0.85rem; font-size: 1rem;">Create Account</button>
+        </form>
+        
+        <div style="margin-top: 2rem; text-align: center; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">Already have an account?</p>
+            <a href="{{ url_for('login') }}" style="color: var(--primary-orange); font-weight: 700; margin-top: 0.5rem; display: inline-block;">Login Instead</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

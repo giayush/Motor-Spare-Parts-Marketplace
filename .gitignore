@@ -1,0 +1,33 @@
+# Environment variables - NEVER commit this file
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# SQLite database
+*.db
+database.db
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+output.log
+
+# Uploads / Generated / Temporary files
+static/qr_payment.png
+scratch/
+uploads/

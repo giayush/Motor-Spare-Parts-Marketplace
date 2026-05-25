@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}MotoSpare | My Profile{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 class="mb-2">Your <span style="color: var(--primary-orange)">Account</span></h1>
+    
+    <div class="glass-container">
+        <form action="{{ url_for('profile') }}" method="POST">
+            <div style="display: flex; gap: 2rem; align-items: center; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--glass-border);">
+                <div style="width: 80px; height: 80px; background: var(--primary-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: #fff;">
+                    {{ user.username[0]|upper }}
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.25rem;">{{ user.username }}</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Member since {{ user.created_at[:10] }} | <span style="text-transform: capitalize;">{{ user.role }}</span></p>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 1.5rem; font-size: 0.9rem; text-transform: uppercase;">Personal Information</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="filter-group">
+                    <label>Username</label>
+                    <input type="text" name="username" value="{{ user.username }}" required class="modern-input">
+                </div>
+                <div class="filter-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ user.email }}" required class="modern-input">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" value="{{ user.phone }}" required class="modern-input">
+            </div>
+
+            <h3 style="margin-top: 2rem; margin-bottom: 1.5rem; font-size: 0.9rem; text-transform: uppercase;">Security</h3>
+
+            <div style="display: flex; align-items: center; justify-content: space-between;
+                        background: var(--input-bg); border: 1px solid var(--glass-border);
+                        border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                <div>
+                    <p style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.15rem;">Password</p>
+                    <p style="font-size: 0.78rem; color: var(--text-secondary);">Change your account password securely.</p>
+                </div>
+                <a href="{{ url_for('change_password') }}" class="btn-solid"
+                   style="padding: 0.55rem 1.2rem; font-size: 0.78rem; white-space: nowrap; text-decoration: none;">
+                    Change Password
+                </a>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn-solid" style="flex: 1; padding: 0.85rem;">Save Changes</button>
+                <a href="{{ url_for('index') }}" class="btn-outline" style="flex: 1; text-align: center; padding: 0.85rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
